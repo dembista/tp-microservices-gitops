@@ -1,0 +1,39 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-server
+  namespace: tp-microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: config-server }
+  template:
+    metadata:
+      labels: { app: config-server }
+    spec:
+      containers:
+        - name: config-server
+          image: tp/config-server:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8888 }]
+          env:
+            - name: CONFIG_REPO_PATH
+              value: file:/config-repo
+          volumeMounts:
+            - name: config-repo
+              mountPath: /config-repo
+      volumes:
+        - name: config-repo
+          configMap:
+            name: config-repo
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: config-server
+  namespace: tp-microservices
+spec:
+  selector: { app: config-server }
+  ports:
+    - port: 8888
+      targetPort: 8888

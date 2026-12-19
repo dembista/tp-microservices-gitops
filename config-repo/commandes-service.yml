@@ -1,0 +1,60 @@
+﻿server:
+  port: 8084
+  error:
+    include-message: always
+
+commandes:
+  client: resttemplate
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:commandesdb
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          produits-service:
+            connect-timeout: 2000
+            read-timeout: 3000
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      produits:
+        sliding-window-size: 5
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        ignore-exceptions:
+          - sn.sunuagri.commandes.ProduitInconnuException
+  retry:
+    instances:
+      produits:
+        max-attempts: 3
+        wait-duration: 500ms
+        ignore-exceptions:
+          - sn.sunuagri.commandes.ProduitInconnuException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,refresh,circuitbreakers,retries
+  health:
+    circuitbreakers:
+      enabled: true

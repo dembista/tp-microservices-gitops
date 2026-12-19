@@ -1,0 +1,23 @@
+﻿message:
+  bienvenue: "Bienvenue sur le service produits SunuAgri (configuration centralisee)"
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:produitsdb
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+
+server:
+  error:
+    include-message: always

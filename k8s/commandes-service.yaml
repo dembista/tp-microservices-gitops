@@ -1,0 +1,36 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: commandes-service
+  namespace: tp-microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: commandes-service }
+  template:
+    metadata:
+      labels: { app: commandes-service }
+    spec:
+      containers:
+        - name: commandes-service
+          image: tp/commandes-service:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8084 }]
+          env:
+            - name: SPRING_CONFIG_IMPORT
+              value: optional:configserver:http://config-server:8888
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://eureka-server:8761/eureka/
+            - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+              value: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: commandes-service
+  namespace: tp-microservices
+spec:
+  selector: { app: commandes-service }
+  ports:
+    - port: 8084
+      targetPort: 8084

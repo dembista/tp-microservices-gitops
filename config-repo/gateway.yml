@@ -1,0 +1,17 @@
+﻿server:
+  port: 8088
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: produits-service
+        url: /produits-service/v3/api-docs
+      - name: commandes-service
+        url: /commandes-service/v3/api-docs
+      - name: meteo-service
+        url: /meteo-service/v3/api-docs

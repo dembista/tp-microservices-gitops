@@ -1,0 +1,36 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meteo-service
+  namespace: tp-microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: meteo-service }
+  template:
+    metadata:
+      labels: { app: meteo-service }
+    spec:
+      containers:
+        - name: meteo-service
+          image: tp/meteo-service:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8082 }]
+          env:
+            - name: SPRING_CONFIG_IMPORT
+              value: optional:configserver:http://config-server:8888
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://eureka-server:8761/eureka/
+            - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+              value: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: meteo-service
+  namespace: tp-microservices
+spec:
+  selector: { app: meteo-service }
+  ports:
+    - port: 8082
+      targetPort: 8082

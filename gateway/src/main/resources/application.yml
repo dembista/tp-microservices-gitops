@@ -1,0 +1,71 @@
+﻿server:
+  port: 8088
+
+spring:
+  application:
+    name: gateway
+  config:
+    import: optional:configserver:http://localhost:8888
+  cloud:
+    gateway:
+      routes:
+        - id: produits
+          uri: lb://produits-service
+          predicates:
+            - Path=/api/produits/**
+        - id: produits-docs
+          uri: lb://produits-service
+          predicates:
+            - Path=/produits-service/v3/api-docs
+          filters:
+            - RewritePath=/produits-service/(?<segment>.*), /${segment}
+        - id: produits-h2
+          uri: lb://produits-service
+          predicates:
+            - Path=/produits-service/h2-console,/produits-service/h2-console/**
+          filters:
+            - RewritePath=/produits-service/(?<segment>.*), /${segment}
+        - id: commandes
+          uri: lb://commandes-service
+          predicates:
+            - Path=/api/commandes/**
+        - id: commandes-docs
+          uri: lb://commandes-service
+          predicates:
+            - Path=/commandes-service/v3/api-docs
+          filters:
+            - RewritePath=/commandes-service/(?<segment>.*), /${segment}
+        - id: commandes-h2
+          uri: lb://commandes-service
+          predicates:
+            - Path=/commandes-service/h2-console,/commandes-service/h2-console/**
+          filters:
+            - RewritePath=/commandes-service/(?<segment>.*), /${segment}
+        - id: meteo
+          uri: lb://meteo-service
+          predicates:
+            - Path=/api/meteo/**
+        - id: meteo-docs
+          uri: lb://meteo-service
+          predicates:
+            - Path=/meteo-service/v3/api-docs
+          filters:
+            - RewritePath=/meteo-service/(?<segment>.*), /${segment}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: produits-service
+        url: /produits-service/v3/api-docs
+      - name: commandes-service
+        url: /commandes-service/v3/api-docs
+      - name: meteo-service
+        url: /meteo-service/v3/api-docs
