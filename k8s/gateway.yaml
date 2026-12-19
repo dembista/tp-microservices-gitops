@@ -15,7 +15,7 @@ spec:
         - name: gateway
           image: tp/gateway:local
           imagePullPolicy: IfNotPresent
-          ports: [{ containerPort: 8080 }]
+          ports: [{ containerPort: 8088 }]
           env:
             - name: SPRING_CONFIG_IMPORT
               value: optional:configserver:http://config-server:8888
@@ -33,5 +33,5 @@ spec:
   selector: { app: gateway }
   ports:
     - port: 8088
-      targetPort: 8080
+      targetPort: 8088
   type: NodePort
